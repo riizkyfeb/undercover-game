@@ -1,5 +1,5 @@
 /**
- * Database topik & pasangan kata/kalimat bawaan untuk Undercover Tim.
+ * Database topik & pasangan kata/kalimat bawaan untuk Undercover.
  * Setiap pasangan berisi [wordA, wordB]. Saat ronde dimulai, sistem
  * mengacak kata mana yang diterima Warga dan mana yang diterima Undercover.
  */

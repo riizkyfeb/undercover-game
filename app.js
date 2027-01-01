@@ -1432,7 +1432,7 @@
             </div>
           </div>
 
-          <p class="cat-desc">${escapeHtml(cat.description || "Paket topik untuk permainan Undercover tim.")}</p>
+          <p class="cat-desc">${escapeHtml(cat.description || "Paket topik untuk permainan Undercover.")}</p>
 
           <div class="stack-sm" style="padding:0.55rem 0.7rem; border-radius:var(--radius-sm); background:var(--bg-subtle); border:1px solid var(--border);">
             <span class="text-xs font-bold text-muted">Contoh isi ${showSpoilers ? "" : "(tersembunyi)"}</span>
