@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Undercover Tim — Game Kata &amp; Topik Kustom</title>
+  <meta name="description" content="Game pesta deduksi sosial Undercover berbahasa Indonesia untuk tim dengan fitur ubah topik, kategori kata & kalimat kustom, papan skor, dan mode Pass-and-Play." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c1f23'/%3E%3Cpath d='M5 16s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z' fill='none' stroke='%23f5f2eb' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='3' fill='none' stroke='%23cf4a32' stroke-width='2.4'/%3E%3Cpath d='M7 25 25 7' stroke='%23f5f2eb' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <button type="button" class="brand" id="btn-brand-home" aria-label="Kembali ke beranda permainan">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+            <circle cx="12" cy="12" r="2.8" />
+            <path d="M4 20 20 4" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Undercover Tim</span>
+          <span class="brand-subtitle">Edisi Topik &amp; Kalimat Kustom</span>
+        </span>
+      </button>
+
+      <nav class="nav-tabs" aria-label="Navigasi utama">
+        <button type="button" class="nav-tab is-active" data-nav="setup" id="nav-setup">
+          <span>Main</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="topics" id="nav-topics">
+          <span>Topik</span>
+          <span class="nav-badge" id="nav-topics-badge">1</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="scores" id="nav-scores">
+          <span>Skor</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="rules" id="nav-rules">
+          <span>Aturan</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-sound-toggle" aria-label="Matikan efek suara" title="Efek suara">
+          <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="icon-sound-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-theme-toggle" aria-label="Ubah tema gelap atau terang" title="Ubah tema">
+          <svg id="icon-theme-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+          </svg>
+          <svg id="icon-theme-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- VIEW 1: SETUP / LOBBY -->
+    <section id="view-setup" class="view is-active" aria-label="Persiapan permainan">
+      <div class="page-hero">
+        <div>
+          <h1 class="page-title">Undercover untuk Tim</h1>
+          <p class="page-desc">
+            Bagikan satu kata rahasia ke Warga, kata serupa ke Undercover, dan tanpa kata untuk Mr. White. Pilih topik favorit atau buat kategori kalimat sendiri.
+          </p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-setup-manage-topics">
+          Kelola Topik &amp; Kalimat
+        </button>
+      </div>
+
+      <div class="setup-grid">
+        <!-- Left Column: Players & Roles -->
+        <div class="stack-md">
+          <section class="card" aria-labelledby="players-heading">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="players-heading">Pemain</h2>
+                <p class="card-subtitle">Minimal 3 pemain, maksimal 20 pemain.</p>
+              </div>
+              <span class="count-pill" id="player-count-pill">5 / 20</span>
+            </div>
+
+            <form class="inline-form" id="form-add-player">
+              <label for="input-player-name" class="sr-only">Nama pemain baru</label>
+              <input type="text" id="input-player-name" class="input" placeholder="Nama pemain..." maxlength="24" autocomplete="off" />
+              <button type="submit" class="btn btn-dark" id="btn-add-player">Tambah</button>
+            </form>
+
+            <div class="player-chips" id="player-chips"></div>
+
+            <div class="row-between mt-2">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-bulk-players">
+                + Tambah banyak sekaligus
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-players">
+                Hapus semua
+              </button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="roles-heading">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="roles-heading">Komposisi Peran</h2>
+                <p class="card-subtitle">Atur jumlah penyusup atau gunakan saran otomatis.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-auto-roles">
+                Saran Otomatis
+              </button>
+            </div>
+
+            <div class="role-grid">
+              <div class="role-box is-civilian">
+                <span class="role-box-label">Warga</span>
+                <span class="role-count" id="role-count-civ">3</span>
+                <span class="role-pts">+2 poin menang</span>
+              </div>
+
+              <div class="role-box is-undercover">
+                <span class="role-box-label">Undercover</span>
+                <div class="stepper">
+                  <button type="button" class="stepper-btn" id="btn-uc-dec" aria-label="Kurangi Undercover">−</button>
+                  <span class="role-count" id="role-count-uc">1</span>
+                  <button type="button" class="stepper-btn" id="btn-uc-inc" aria-label="Tambah Undercover">+</button>
+                </div>
+                <span class="role-pts">+10 poin menang</span>
+              </div>
+
+              <div class="role-box is-mrwhite">
+                <span class="role-box-label">Mr. White</span>
+                <div class="stepper">
+                  <button type="button" class="stepper-btn" id="btn-mw-dec" aria-label="Kurangi Mr. White">−</button>
+                  <span class="role-count" id="role-count-mw">1</span>
+                  <button type="button" class="stepper-btn" id="btn-mw-inc" aria-label="Tambah Mr. White">+</button>
+                </div>
+                <span class="role-pts">+6 poin menang</span>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="toggle-row">
+              <div class="toggle-copy">
+                <span class="toggle-title">Acak jumlah peran (Misteri)</span>
+                <span class="toggle-desc">Komposisi penyusup dirahasiakan hingga akhir ronde.</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-mystery-roles" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: Topic Selection & Settings -->
+        <div class="stack-md">
+          <section class="card" aria-labelledby="topic-picker-heading">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="topic-picker-heading">Topik &amp; Kategori Kata</h2>
+                <p class="card-subtitle">Pilih satu topik atau gabungkan beberapa kategori sekaligus.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-create-topic-shortcut">
+                + Topik Baru
+              </button>
+            </div>
+
+            <div class="topic-summary-banner">
+              <div class="topic-summary-main">
+                <span class="topic-summary-label">Topik Aktif</span>
+                <span class="topic-summary-value" id="setup-topic-summary">Makanan &amp; Minuman</span>
+                <span class="text-xs text-muted tabular" id="setup-pair-remaining">16 / 16 pasangan belum dimainkan</span>
+              </div>
+              <div class="row">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-select-all-topics">Pilih Semua</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-used-pairs">Reset Riwayat</button>
+              </div>
+            </div>
+
+            <div class="filter-pills mb-2" id="setup-type-filters" role="group" aria-label="Filter tipe topik">
+              <button type="button" class="filter-pill is-active" data-type="all">Semua</button>
+              <button type="button" class="filter-pill" data-type="kata">Kata</button>
+              <button type="button" class="filter-pill" data-type="kalimat">Kalimat</button>
+              <button type="button" class="filter-pill" data-type="custom">Kustom</button>
+            </div>
+
+            <div class="topic-pill-grid" id="setup-topic-grid"></div>
+          </section>
+
+          <section class="card" aria-labelledby="settings-heading">
+            <h2 class="card-title mb-1" id="settings-heading">Pengaturan Ronde</h2>
+
+            <div class="toggle-row">
+              <div class="toggle-copy">
+                <span class="toggle-title">Tampilkan nama topik ke pemain</span>
+                <span class="toggle-desc">Memberi petunjuk kategori di kartu rahasia (cocok untuk pemula).</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-topic-hint" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-copy">
+                <span class="toggle-title">Mr. White tidak mulai pertama</span>
+                <span class="toggle-desc">Pada putaran pertama, Mr. White mendapat giliran setelah pemain lain.</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-mw-not-first" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-copy">
+                <span class="toggle-title">Catat kata kunci deskripsi</span>
+                <span class="toggle-desc">Opsional untuk mengetik clue tiap pemain agar mudah direkap.</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-clue-notes" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="settings-grid">
+              <div>
+                <label class="field-label" for="select-voting-mode">Mode Eliminasi</label>
+                <select id="select-voting-mode" class="select">
+                  <option value="quick">Voting Cepat (Host / Tunjuk)</option>
+                  <option value="secret">Voting Rahasia (Pass-and-Play)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="select-timer-seconds">Timer Diskusi</label>
+                <select id="select-timer-seconds" class="select">
+                  <option value="0">Tanpa timer</option>
+                  <option value="60">60 detik</option>
+                  <option value="90" selected>90 detik</option>
+                  <option value="120">120 detik</option>
+                  <option value="180">180 detik</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="validation-msg" id="setup-validation"></div>
+
+            <button type="button" class="btn btn-primary btn-lg btn-block mt-2" id="btn-start-game">
+              Mulai Ronde Baru
+            </button>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ACTIVE GAME -->
+    <section id="view-game" class="view" aria-label="Permainan sedang berlangsung">
+      <div class="game-shell">
+        <div class="game-topbar">
+          <div class="row">
+            <span class="count-pill" id="game-round-pill">Ronde 1</span>
+            <span class="tag tag-neutral" id="game-topic-badge">Topik tersembunyi</span>
+          </div>
+          <div class="phase-stepper" id="phase-stepper" aria-label="Tahap permainan">
+            <span class="phase-step" data-phase="reveal">Bagi Kata</span>
+            <span class="phase-step" data-phase="describe">Deskripsi</span>
+            <span class="phase-step" data-phase="discuss">Diskusi</span>
+            <span class="phase-step" data-phase="vote">Eliminasi</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-abort-game" style="white-space:nowrap;">
+            Ganti Topik
+          </button>
+        </div>
+
+        <div id="game-stage-root"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: TOPIC & CATEGORY MANAGER -->
+    <section id="view-topics" class="view" aria-label="Kelola topik dan kategori kata">
+      <div class="page-hero">
+        <div>
+          <h1 class="page-title">Topik &amp; Kategori</h1>
+          <p class="page-desc">
+            Buat paket kata atau kalimat khusus tim Anda, edit pasangan bawaan, atau bagikan lewat file JSON.
+          </p>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-primary" id="btn-new-category">+ Topik Baru</button>
+          <button type="button" class="btn btn-secondary" id="btn-import-json">Import JSON</button>
+          <button type="button" class="btn btn-secondary" id="btn-export-json">Export Kustom</button>
+        </div>
+      </div>
+
+      <div class="topics-toolbar">
+        <div class="row" style="flex:1; min-width:240px;">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input type="search" id="input-topic-search" class="input" placeholder="Cari nama topik..." aria-label="Cari topik" />
+          </div>
+          <div class="filter-pills" id="topics-type-filters">
+            <button type="button" class="filter-pill is-active" data-type="all">Semua</button>
+            <button type="button" class="filter-pill" data-type="kata">Kata</button>
+            <button type="button" class="filter-pill" data-type="kalimat">Kalimat</button>
+            <button type="button" class="filter-pill" data-type="custom">Kustom</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-spoilers">
+            Tampilkan Contoh Kata
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-all-topics">
+            Reset Bawaan
+          </button>
+        </div>
+      </div>
+
+      <div class="category-grid" id="category-grid"></div>
+    </section>
+
+    <!-- VIEW 4: SCORES & HISTORY -->
+    <section id="view-scores" class="view" aria-label="Papan skor dan riwayat permainan">
+      <div class="page-hero">
+        <div>
+          <h1 class="page-title">Papan Skor Tim</h1>
+          <p class="page-desc">
+            Poin otomatis tersimpan di perangkat ini: Warga +2, Mr. White +6, Undercover +10.
+          </p>
+        </div>
+        <button type="button" class="btn btn-danger-soft btn-sm" id="btn-reset-scores">
+          Reset Skor &amp; Riwayat
+        </button>
+      </div>
+
+      <div class="stack-md">
+        <section class="card" aria-labelledby="leaderboard-heading">
+          <h2 class="card-title mb-2" id="leaderboard-heading">Klasemen Pemain</h2>
+          <div id="leaderboard-root"></div>
+        </section>
+
+        <section class="card" aria-labelledby="history-heading">
+          <h2 class="card-title mb-2" id="history-heading">Riwayat Ronde</h2>
+          <div id="history-root"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 5: RULES -->
+    <section id="view-rules" class="view" aria-label="Aturan bermain Undercover">
+      <div class="page-hero">
+        <div>
+          <h1 class="page-title">Cara Bermain</h1>
+          <p class="page-desc">
+            Mengikuti aturan klasik Undercover™ Word Party Game dari
+            <a href="https://www.yanstarstudio.com/undercover-how-to-play" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:600; text-decoration:underline;">Yanstar Studio</a>,
+            ditambah fleksibilitas kategori kata dan kalimat kustom untuk tim.
+          </p>
+        </div>
+      </div>
+
+      <div class="rules-grid">
+        <article class="rule-role-card is-civilian">
+          <span class="tag tag-role-civilian" style="align-self:flex-start;">+2 poin menang</span>
+          <h2 class="card-title">Warga (Civilians)</h2>
+          <p class="text-sm text-muted">
+            Semua Warga mendapat kata atau kalimat rahasia yang sama. Temukan rekanmu dan eliminasi seluruh Undercover serta Mr. White.
+          </p>
+        </article>
+
+        <article class="rule-role-card is-undercover">
+          <span class="tag tag-role-undercover" style="align-self:flex-start;">+10 poin menang</span>
+          <h2 class="card-title">Undercover</h2>
+          <p class="text-sm text-muted">
+            Mendapat kata yang sedikit berbeda dari Warga. Awalnya kamu tidak tahu siapa dirimu — baca petunjuk dan bertahan hingga tersisa 1 Warga.
+          </p>
+        </article>
+
+        <article class="rule-role-card is-mrwhite">
+          <span class="tag tag-role-mrwhite" style="align-self:flex-start;">+6 poin menang</span>
+          <h2 class="card-title">Mr. White</h2>
+          <p class="text-sm text-muted">
+            Tidak menerima kata sama sekali. Berimprovisasilah saat mendeskripsikan! Jika tereliminasi, Mr. White mendapat 1 kesempatan menebak kata Warga untuk langsung menang.
+          </p>
+        </article>
+      </div>
+
+      <section class="card mb-2">
+        <h2 class="card-title mb-2">3 Fase Tiap Putaran</h2>
+        <div class="phase-timeline">
+          <div class="phase-box">
+            <div class="phase-num">Fase 1</div>
+            <h3 class="card-title mb-1">Deskripsi</h3>
+            <p class="text-sm text-muted">
+              Mulai dari pemain acak, tiap pemain memberi 1 kata atau frasa petunjuk sesuai kata rahasianya. Jangan terlalu jelas agar Mr. White tidak menebak!
+            </p>
+          </div>
+          <div class="phase-box">
+            <div class="phase-num">Fase 2</div>
+            <h3 class="card-title mb-1">Diskusi</h3>
+            <p class="text-sm text-muted">
+              Berdiskusi dan berdebat untuk menebak siapa penyusup. Gunakan timer bila ingin permainan berlangsung cepat dan seru.
+            </p>
+          </div>
+          <div class="phase-box">
+            <div class="phase-num">Fase 3</div>
+            <h3 class="card-title mb-1">Eliminasi</h3>
+            <p class="text-sm text-muted">
+              Voting satu pemain untuk dikeluarkan. Bila ia Mr. White, beri satu kesempatan menebak kata Warga. Jika belum ada pemenang, ulangi ke Fase 1.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title mb-1">Syarat Kemenangan</h2>
+        <ul class="stack-sm text-sm text-muted" style="padding-left:1.2rem; margin:0.5rem 0 0;">
+          <li><strong>Warga menang</strong> jika semua Undercover dan Mr. White berhasil dieliminasi.</li>
+          <li><strong>Penyusup (Undercover dan/atau Mr. White) menang</strong> jika mereka bertahan hingga hanya tersisa 1 Warga.</li>
+          <li><strong>Mr. White menang instan</strong> jika berhasil menebak kata Warga saat dirinya tereliminasi.</li>
+          <li><strong>Tips Topik Kustom:</strong> Aktifkan mode <em>Kalimat</em> untuk ice breaking tim yang penuh tawa, atau buat kategori internal kantor seperti nama proyek dan kebiasaan tim!</li>
+        </ul>
+      </section>
+    </section>
+  </main>
+
+  <!-- MODAL: CATEGORY EDITOR -->
+  <div class="modal-backdrop" id="modal-category" role="dialog" aria-modal="true" aria-labelledby="modal-cat-title">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modal-cat-title">Kelola Topik</h2>
+          <p class="text-xs text-muted" id="modal-cat-subtitle"></p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-category" aria-label="Tutup modal">✕</button>
+      </div>
+      <div class="modal-body stack-md" id="modal-category-body"></div>
+      <div class="modal-footer" id="modal-category-footer"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: BULK ADD PLAYERS -->
+  <div class="modal-backdrop" id="modal-bulk-players" role="dialog" aria-modal="true" aria-labelledby="modal-bulk-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-bulk-title">Tambah Banyak Pemain</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-bulk-players" aria-label="Tutup modal">✕</button>
+      </div>
+      <div class="modal-body stack-sm">
+        <label class="field-label" for="textarea-bulk-players">Tulis nama dipisahkan baris baru atau koma</label>
+        <textarea id="textarea-bulk-players" class="textarea" placeholder="Andi&#10;Budi&#10;Citra&#10;Dewi"></textarea>
+        <p class="field-hint">Nama duplikat akan dilewati otomatis. Maksimal total 20 pemain.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-bulk-players">Batal</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-bulk-players">Tambahkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT JSON -->
+  <div class="modal-backdrop" id="modal-import-json" role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-import-title">Import Topik JSON</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-import-json" aria-label="Tutup modal">✕</button>
+      </div>
+      <div class="modal-body stack-md">
+        <div>
+          <label class="field-label" for="input-import-file">Pilih file .json dari rekan tim</label>
+          <input type="file" id="input-import-file" accept=".json,application/json" class="input" />
+        </div>
+        <div>
+          <label class="field-label" for="textarea-import-json">Atau tempel kode JSON di sini</label>
+          <textarea id="textarea-import-json" class="textarea" placeholder='[{"name":"Proyek Tim","emoji":"🚀","type":"kalimat","pairs":[{"a":"Sprint planning","b":"Retrospective"}]}]'></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-import-json">Batal</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-import-json">Import Topik</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PEEK SECRET WORD (IF FORGOTTEN) -->
+  <div class="modal-backdrop" id="modal-peek-word" role="dialog" aria-modal="true" aria-labelledby="modal-peek-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-peek-title">Cek Ulang Kata Rahasia</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-peek-word" aria-label="Tutup modal">✕</button>
+      </div>
+      <div class="modal-body" id="modal-peek-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="modal-peek-word">Tutup &amp; Sembunyikan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: QUICK CONFIRM -->
+  <div class="modal-backdrop" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-confirm-title">Konfirmasi</h2>
+        <button type="button" class="icon-btn" data-close-modal="modal-confirm" aria-label="Tutup modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-confirm-message" class="text-sm"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-confirm">Batal</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-ok">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
